@@ -202,20 +202,21 @@ h2 {
   margin-top: 10px;
 }
 
-.back-link {
-  color: var(--gd);
+.session-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
 }
 
-.no-top {
-  margin-top: 0;
+.session-bar b {
+  display: block;
 }
 
-.no-bottom {
-  margin-bottom: 0;
-}
-
-.center-title {
-  text-align: center;
+.session-bar small {
+  display: block;
 }
 
 .seatwrap {
@@ -465,41 +466,6 @@ h2 {
   font-size: 12px;
 }
 
-.li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--bd);
-  flex-wrap: wrap;
-}
-
-.li:last-child {
-  border: 0;
-}
-
-.li > span:first-child {
-  flex: 1;
-  min-width: 120px;
-}
-
-.qty {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.qty button {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1px solid var(--bd);
-  background: var(--p2);
-  color: var(--tx);
-  cursor: pointer;
-  font-size: 16px;
-}
-
 .bar {
   position: fixed;
   left: 0;
@@ -516,6 +482,7 @@ h2 {
 
 .bar .tot {
   margin-right: auto;
+  min-width: 0;
 }
 
 .bar .tot small {
@@ -524,18 +491,13 @@ h2 {
   font-size: 11px;
 }
 
-.bar .tot b {
-  font-size: 20px;
-}
-
-.mid {
-  max-width: 620px;
-  margin: 0 auto;
-}
-
-.ok {
-  font-size: 40px;
-  text-align: center;
+.bar-summary {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mu {
@@ -544,19 +506,4 @@ h2 {
 
 .hide {
   display: none !important;
-}
-
-.back-hidden {
-  visibility: hidden;
-}
-
-input[type=text] {
-  width: 100%;
-  background: var(--p2);
-  border: 1px solid var(--bd);
-  border-radius: 8px;
-  padding: 9px;
-  color: var(--tx);
-  font: inherit;
-  margin: 4px 0;
 }

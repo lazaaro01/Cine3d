@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { COLS, ROWS } from '@/data/catalog';
+import { CINEMAS, COLS, FILMS, ROWS, TIMES, formatDayLabel } from '@/data/catalog';
 import {
   calculateSeatMetrics,
   findBestSeat,
@@ -16,6 +16,10 @@ import type { ViewMode } from '@/types/cinema';
 interface SeatStepProps {
   isActive: boolean;
   film: number | null;
+  cinema: number | null;
+  day: number;
+  time: number | null;
+  days: Date[];
   occupied: Set<string>;
   selected: string[];
   activeSeat: string | null;
@@ -24,11 +28,16 @@ interface SeatStepProps {
   onActivateSeat: (key: string) => void;
   onSelectAlternative: (key: string) => void;
   onChangeViewMode: (mode: ViewMode) => void;
+  onChangeSession: () => void;
 }
 
 export function SeatStep({
   isActive,
   film,
+  cinema,
+  day,
+  time,
+  days,
   occupied,
   selected,
   activeSeat,
@@ -37,8 +46,13 @@ export function SeatStep({
   onActivateSeat,
   onSelectAlternative,
   onChangeViewMode,
+  onChangeSession,
 }: SeatStepProps) {
   const [mobileTab, setMobileTab] = useState<'map' | '3d'>('map');
+
+  const selectedFilm = film != null ? FILMS[film] : null;
+  const selectedCinema = cinema != null ? CINEMAS[cinema] : null;
+  const selectedTime = time != null ? TIMES[time] : null;
 
   const renderSeatInfo = () => {
     if (!activeSeat) {
@@ -116,9 +130,25 @@ export function SeatStep({
 
   return (
     <section id="s1" className={isActive ? '' : 'hide'}>
-      <h2>Escolha suas poltronas</h2>
+      {selectedFilm && selectedCinema && selectedTime && (
+        <div className="card session-bar">
+          <div>
+            <b>{selectedFilm.t}</b>
+            <small className="mu">
+              {selectedCinema.name} ({selectedCinema.neighborhood}) · {formatDayLabel(days[day])}{' '}
+              às {selectedTime}
+            </small>
+          </div>
+          <button type="button" className="btn g sm" onClick={onChangeSession}>
+            ← Trocar sessão
+          </button>
+        </div>
+      )}
+
+      <h2>Escolha e visualize as poltronas</h2>
       <p className="mu seat-sub">
-        Selecione até 6 lugares e veja a sala do ponto de vista de cada um antes de pagar.
+        Toque nas poltronas para comparar ângulos e distância da tela antes de escolher seu lugar
+        no site do cinema.
       </p>
       <div className="tabs">
         <button
@@ -175,7 +205,7 @@ export function SeatStep({
           <div className="leg">
             <span className="leg-free">Livre</span>
             <span className="leg-occ">Ocupada</span>
-            <span className="leg-sel">Escolhida</span>
+            <span className="leg-sel">Selecionada</span>
             <span className="leg-act">Em visualização</span>
           </div>
           <div id="chips" className="row chips-row">
@@ -194,7 +224,7 @@ export function SeatStep({
                 );
               })
             ) : (
-              <span className="mu">Nenhuma poltrona escolhida ainda.</span>
+              <span className="mu">Nenhuma poltrona selecionada ainda.</span>
             )}
           </div>
         </div>

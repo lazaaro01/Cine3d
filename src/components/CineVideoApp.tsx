@@ -1,12 +1,11 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { STEPS, formatBRL, getUpcomingDays } from '@/data/catalog';
-import { calculateOccupancy, calculateOrderTotal } from '@/lib/seats';
-import { CheckoutSteps } from '@/components/CheckoutSteps';
+import { CINEMAS, FILMS, STEPS, TIMES, formatDayLabel, getUpcomingDays } from '@/data/catalog';
+import { calculateOccupancy, parseSeatKey, seatId } from '@/lib/seats';
 import { SeatStep } from '@/components/SeatStep';
 import { SessionStep } from '@/components/SessionStep';
-import type { AppState, StepIndex, TicketType, ViewMode } from '@/types/cinema';
+import type { AppState, StepIndex, ViewMode } from '@/types/cinema';
 
 const INITIAL_STATE: AppState = {
   step: 0,
@@ -16,11 +15,7 @@ const INITIAL_STATE: AppState = {
   time: null,
   sel: [],
   act: null,
-  type: {},
-  food: {},
-  pay: 'pix',
   view: 'seat',
-  code: '',
 };
 
 export function CineVideoApp() {
@@ -30,11 +25,6 @@ export function CineVideoApp() {
   const occupied = useMemo(
     () => calculateOccupancy(state.film, state.cinema, state.day, state.time),
     [state.film, state.cinema, state.day, state.time],
-  );
-
-  const total = useMemo(
-    () => calculateOrderTotal(state.sel, state.type, state.food),
-    [state.sel, state.type, state.food],
   );
 
   const sessionReady = state.film != null && state.cinema != null && state.time != null;
@@ -64,7 +54,7 @@ export function CineVideoApp() {
         return { ...prev, sel: nextSel, act: nextAct };
       }
       if (prev.sel.length >= 6) {
-        window.alert('Máximo de 6 poltronas por pedido.');
+        window.alert('Máximo de 6 poltronas selecionadas para comparação.');
         return prev;
       }
       return { ...prev, sel: [...prev.sel, key], act: key };
@@ -79,32 +69,17 @@ export function CineVideoApp() {
     }));
   };
 
-  const handleNext = () => {
-    if (state.step === 5) {
-      setState(INITIAL_STATE);
-      window.scrollTo(0, 0);
-      return;
-    }
-    if (state.step === 4) {
-      const code = 'CV' + Math.random().toString(36).slice(2, 8).toUpperCase();
-      setState(prev => ({ ...prev, step: 5, code }));
-      window.scrollTo(0, 0);
-      return;
-    }
-    goToStep((state.step + 1) as StepIndex);
-  };
+  const activeSeatLabel = state.act
+    ? (() => {
+        const [r, c] = parseSeatKey(state.act);
+        return seatId(r, c);
+      })()
+    : null;
 
-  const nextLabel =
-    state.step === 0
-      ? 'Escolher poltronas'
-      : state.step === 4
-        ? 'Pagar (simulado)'
-        : state.step === 5
-          ? 'Novo pedido'
-          : 'Continuar';
-
-  const nextDisabled =
-    (state.step === 0 && !sessionReady) || (state.step === 1 && state.sel.length === 0);
+  const sessionSummary =
+    sessionReady && state.film != null && state.cinema != null && state.time != null
+      ? `${FILMS[state.film].t} · ${CINEMAS[state.cinema].name} · ${formatDayLabel(days[state.day])} ${TIMES[state.time]}`
+      : 'Selecione o filme, o shopping em Fortaleza e o horário';
 
   return (
     <>
@@ -114,8 +89,7 @@ export function CineVideoApp() {
         </div>
         <nav id="nav">
           {STEPS.map((label, i) => {
-            const disabled =
-              (i > state.step && !(i === 1 && sessionReady)) || state.step === 5;
+            const disabled = i === 1 && !sessionReady;
             return (
               <button
                 key={label}
@@ -149,6 +123,10 @@ export function CineVideoApp() {
         <SeatStep
           isActive={state.step === 1}
           film={state.film}
+          cinema={state.cinema}
+          day={state.day}
+          time={state.time}
+          days={days}
           occupied={occupied}
           selected={state.sel}
           activeSeat={state.act}
@@ -157,56 +135,36 @@ export function CineVideoApp() {
           onActivateSeat={act => setState(prev => ({ ...prev, act }))}
           onSelectAlternative={handleSelectAlternative}
           onChangeViewMode={(view: ViewMode) => setState(prev => ({ ...prev, view }))}
+          onChangeSession={() => goToStep(0)}
         />
-
-        {state.step >= 2 && (
-          <CheckoutSteps
-            state={state}
-            days={days}
-            total={total}
-            onGoToSeats={() => goToStep(1)}
-            onSetTicketType={(seatKey: string, ticketType: TicketType) =>
-              setState(prev => ({
-                ...prev,
-                type: { ...prev.type, [seatKey]: ticketType },
-              }))
-            }
-            onUpdateFood={(foodIndex: number, delta: number) =>
-              setState(prev => ({
-                ...prev,
-                food: {
-                  ...prev.food,
-                  [foodIndex]: Math.max(0, (prev.food[foodIndex] || 0) + delta),
-                },
-              }))
-            }
-            onSetPayment={pay => setState(prev => ({ ...prev, pay }))}
-          />
-        )}
       </main>
 
       <div className="bar">
         <div className="tot">
-          <small id="bl">Total</small>
-          <b id="bt">{formatBRL(total)}</b>
+          <small>{state.step === 0 ? 'Sessão' : 'Em visualização'}</small>
+          <span className="bar-summary">
+            {state.step === 0
+              ? sessionSummary
+              : activeSeatLabel
+                ? `Poltrona ${activeSeatLabel} (${state.sel.length} selecionada${state.sel.length === 1 ? '' : 's'})`
+                : 'Toque em uma poltrona livre para visualizar em 3D'}
+          </span>
         </div>
-        <button
-          type="button"
-          className={`btn g ${state.step === 0 || state.step === 5 ? 'back-hidden' : ''}`}
-          id="bb"
-          onClick={() => goToStep((state.step - 1) as StepIndex)}
-        >
-          Voltar
-        </button>
-        <button
-          type="button"
-          className="btn"
-          id="bn"
-          disabled={nextDisabled}
-          onClick={handleNext}
-        >
-          {nextLabel}
-        </button>
+        {state.step === 0 ? (
+          <button
+            type="button"
+            className="btn"
+            id="bn"
+            disabled={!sessionReady}
+            onClick={() => goToStep(1)}
+          >
+            Ver sala em 3D
+          </button>
+        ) : (
+          <button type="button" className="btn g" id="bb" onClick={() => goToStep(0)}>
+            Trocar sessão
+          </button>
+        )}
       </div>
     </>
   );
