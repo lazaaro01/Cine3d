@@ -1,4 +1,4 @@
-import type { Cinema, Film, FoodItem, TicketType } from '@/types/cinema';
+import type { Cinema, Film } from '@/types/cinema';
 
 export const FILMS: Film[] = [
   { t: 'Horizonte Perdido', g: 'Ficção • 2h18', c: ['#ff6b3d', '#3a1c71'] },
@@ -22,24 +22,7 @@ export const TIMES: string[] = ['14:30', '17:00', '19:45', '22:10'];
 export const ROWS = 'ABCDEFGH';
 export const COLS = 12;
 
-export const FOOD: FoodItem[] = [
-  ['Pipoca média', 19],
-  ['Pipoca grande', 26],
-  ['Refrigerante', 13],
-  ['Combo casal', 52],
-  ['Chocolate', 9],
-];
-
-export const PRICE: Record<TicketType, number> = { i: 36, m: 18 };
-
-export const STEPS: string[] = [
-  'Sessão',
-  'Poltronas',
-  'Ingressos',
-  'Bomboniere',
-  'Pagamento',
-  'Resumo',
-];
+export const STEPS: string[] = ['Sessão', 'Sala 3D'];
 
 export function getUpcomingDays(count = 3): Date[] {
   return Array.from({ length: count }, (_, i) => {
@@ -55,8 +38,4 @@ export function formatDayLabel(d: Date): string {
     day: '2-digit',
     month: '2-digit',
   });
-}
-
-export function formatBRL(value: number): string {
-  return 'R$ ' + value.toFixed(2).replace('.', ',');
 }

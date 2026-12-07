@@ -1,10 +1,6 @@
-export type TicketType = 'i' | 'm';
-
-export type PaymentMethod = 'pix' | 'card';
-
 export type ViewMode = 'seat' | 'me' | 'room';
 
-export type StepIndex = 0 | 1 | 2 | 3 | 4 | 5;
+export type StepIndex = 0 | 1;
 
 export interface Film {
   t: string;
@@ -17,8 +13,6 @@ export interface Cinema {
   name: string;
   neighborhood: string;
 }
-
-export type FoodItem = readonly [name: string, price: number];
 
 export interface SeatPosition {
   x: number;
@@ -50,9 +44,5 @@ export interface AppState {
   time: number | null;
   sel: string[];
   act: string | null;
-  type: Record<string, TicketType>;
-  food: Record<number, number>;
-  pay: PaymentMethod;
   view: ViewMode;
-  code: string;
 }

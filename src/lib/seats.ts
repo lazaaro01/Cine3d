@@ -1,5 +1,5 @@
-import { COLS, FOOD, PRICE, ROWS } from '@/data/catalog';
-import type { BestSeatSuggestion, SeatMetrics, SeatPosition, TicketType } from '@/types/cinema';
+import { COLS, ROWS } from '@/data/catalog';
+import type { BestSeatSuggestion, SeatMetrics, SeatPosition } from '@/types/cinema';
 
 export function seatId(r: number, c: number): string {
   return ROWS[r] + (c + 1);
@@ -66,7 +66,8 @@ export function calculateOccupancy(
   day: number,
   time: number | null,
 ): Set<string> {
-  let a = ((film ?? 0) + 1) * 10000 + ((cinema ?? 0) + 1) * 1000 + day * 100 + (time || 0) * 10 + 7;
+  let a =
+    ((film ?? 0) + 1) * 10000 + ((cinema ?? 0) + 1) * 1000 + day * 100 + (time || 0) * 10 + 7;
   const nextRand = () => {
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
@@ -81,19 +82,4 @@ export function calculateOccupancy(
     }
   }
   return occupied;
-}
-
-export function calculateOrderTotal(
-  selected: string[],
-  ticketTypes: Record<string, TicketType>,
-  foodQuantities: Record<number, number>,
-): number {
-  let total = 0;
-  for (const k of selected) {
-    total += PRICE[ticketTypes[k] || 'i'];
-  }
-  FOOD.forEach((item, index) => {
-    total += (foodQuantities[index] || 0) * item[1];
-  });
-  return total;
 }
